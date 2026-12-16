@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FocusFlow — মনোযোগের টাইমার | Nayon Ahamed (NayonCodeX)</title><meta name="description" content="FocusFlow — free offline Pomodoro focus timer with tasks and daily session stats. Installable PWA by Nayon Ahamed (NayonCodeX).">
+<meta name="theme-color" content="#04070a"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#04070a;color:#e6f2f5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}header{text-align:center;padding:28px 0 8px}
+h1{margin:0;font-size:2.2rem}h1 span{color:#fb923c}.tag{color:#9fb8bf;margin:8px 0 0;line-height:1.5}
+.card{background:#0a141b;border:1px solid #16303c;border-radius:16px;padding:18px;margin-top:18px}
+label{display:block;font-weight:600;margin:14px 0 6px}input,select,textarea{width:100%;background:#061017;color:#e6f2f5;border:1px solid #1e4252;border-radius:10px;padding:12px;font-size:1rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+button{background:#ea580c;color:#fff;border:0;border-radius:10px;padding:13px 18px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;margin-top:14px}
+.ghost{background:#122a35}.out{word-break:break-all;background:#061017;border:1px dashed #1e4252;border-radius:10px;padding:12px;font-family:ui-monospace,monospace;min-height:44px}
+.muted{color:#9fb8bf;font-size:.92rem;line-height:1.55}.credit{text-align:center;margin-top:26px;color:#9fb8bf}.credit a{color:#fb923c}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #16303c;text-align:left}td:last-child{text-align:right;font-weight:700}
+.big{font-size:4rem;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;margin:10px 0}
+.bar{height:10px;background:#122a35;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#fb923c;width:0;transition:width .3s}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0}.chk input{width:auto}li{margin:8px 0}</style></head>
+<body><div class="wrap"><header><h1>⏱️ Focus<span>Flow</span></h1><p class="tag">মনোযোগের টাইমার — কাজ, পড়া আর অভ্যাসের জন্য<br>Pomodoro focus timer, fully offline</p></header>
+<div class="card"><div class="row"><button class="ghost" onclick="setMode(25,'ফোকাস')">🍅 ফোকাস ২৫</button>
+<button class="ghost" onclick="setMode(5,'বিরতি')">☕ বিরতি ৫</button><button class="ghost" onclick="setMode(15,'লম্বা বিরতি')">🌿 লম্বা ১৫</button></div>
+<p class="muted" id="mode" style="text-align:center">ফোকাস</p><div class="big" id="time">25:00</div>
+<div class="bar"><i id="prog"></i></div>
+<div class="row"><button id="toggle" onclick="toggle()">▶️ শুরু</button><button class="ghost" onclick="reset()">↺ রিসেট</button></div>
+<label>নিজের সময় (মিনিট) / Custom minutes</label><div class="row"><input id="custom" type="number" min="1" max="180" value="50"><button class="ghost" onclick="setMode(+document.getElementById('custom').value||25,'নিজের সময়')">সেট</button></div>
+<p class="muted" id="stats"></p></div>
+<div class="card"><label>আজকের কাজ / Today's tasks</label><div class="row"><input id="task" placeholder="কাজ লিখুন…"><button class="ghost" onclick="addTask()">যোগ</button></div><ul id="tasks"></ul></div><div class="credit"><p><b>About / Credit</b><br>Made by <b>Nayon Ahamed (NayonCodeX)</b><br>
+<a href="https://github.com/NayonCodeX">GitHub</a> · <a href="https://www.facebook.com/profile.php?id=100090252753097">Facebook</a></p>
+<p class="muted">ভার্সন v1.0.0</p></div></div><script>let total=1500,left=1500,timer=null,modeName='ফোকাস';
+const $=id=>document.getElementById(id);
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function draw(){$('time').textContent=fmt(left);$('prog').style.width=(total?100*(1-left/total):0)+'%';document.title=fmt(left)+' — FocusFlow';}
+function setMode(m,n){stop();total=left=Math.max(1,Math.min(180,m))*60;modeName=n;$('mode').textContent=n;draw();}
+function stop(){clearInterval(timer);timer=null;$('toggle').textContent='▶️ শুরু';}
+function beep(){try{let a=new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{let o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start(a.currentTime+t);o.stop(a.currentTime+t+.2);});}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200]);}
+function done(){stop();beep();if(modeName==='ফোকাস'||modeName==='নিজের সময়'){let k='ff-'+new Date().toISOString().slice(0,10);localStorage.setItem(k,(+localStorage.getItem(k)||0)+1);}stats();alert('সময় শেষ! / Time up — '+modeName);}
+function toggle(){if(timer){stop();return;}$('toggle').textContent='⏸️ থামাও';let end=Date.now()+left*1000;timer=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));draw();if(left<=0)done();},250);}
+function reset(){stop();left=total;draw();}
+function stats(){let k='ff-'+new Date().toISOString().slice(0,10);$('stats').textContent='আজ সম্পন্ন ফোকাস সেশন: '+(localStorage.getItem(k)||0);}
+let tasks=JSON.parse(localStorage.getItem('ff-tasks')||'[]');
+function drawTasks(){$('tasks').innerHTML=tasks.map((t,i)=>'<li><label class="chk"><input type="checkbox" '+(t.done?'checked':'')+' onchange="flip('+i+')"> <span style="'+(t.done?'text-decoration:line-through':'')+'">'+t.text.replace(/</g,'&lt;')+'</span></label></li>').join('')||'<li class="muted">কোনো কাজ নেই</li>';localStorage.setItem('ff-tasks',JSON.stringify(tasks));}
+function addTask(){let v=$('task').value.trim();if(!v)return;tasks.push({text:v,done:false});$('task').value='';drawTasks();}
+function flip(i){tasks[i].done=!tasks[i].done;drawTasks();}
+draw();stats();drawTasks();</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),3600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update();});}).catch(()=>{});
+let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swr')){sessionStorage.setItem('swr','1');location.reload();}had=true;});}</script></body></html>
